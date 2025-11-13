@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro Diario - Pagos del Día</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #007bff;
+        }
+        .subtitulo {
+            text-align: center;
+            margin-top: 5px;
+            color: #555;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        .total {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            text-align: right;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            border: none;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .error {
+            color: red;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .no-registros {
+            text-align: center;
+            margin-top: 15px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <h1>Registro Diario - Pagos del Día</h1>
+    <div class="subtitulo" id="subtitulo-fecha"></div>
+
+    <div id="mensaje" class="error"></div>
+
+    <table id="tabla-pagos" style="display:none;">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Apellido</th>
+                <th>Turno</th>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Monto</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <div class="no-registros" id="no-registros" style="display:none;">
+        No hay registros en el sistema.
+    </div>
+
+    <div class="total" id="total-general">Total: $0.00</div>
+
+    <button onclick="volverDashboard()">Volver al inicio</button>
+
+    <script>
+        async function cargarPagos() {
+            const mensaje = document.getElementById('mensaje');
+            const tbody = document.querySelector('#tabla-pagos tbody');
+            const totalDiv = document.getElementById('total-general');
+            const tabla = document.getElementById('tabla-pagos');
+            const noRegistrosDiv = document.getElementById('no-registros');
+            const subtituloFecha = document.getElementById('subtitulo-fecha');
+
+            try {
+                const respuesta = await fetch('http://localhost:3000/registro-diario');
+
+                if (!respuesta.ok) throw new Error('Error al conectar con el servidor');
+
+                const data = await respuesta.json();
+                const pagos = data.registros || [];
+
+                // Mostrar texto de fecha / rango
+                subtituloFecha.textContent = data.fecha || 'Todos los días';
+
+                tbody.innerHTML = '';
+                let total = 0;
+
+                if (pagos.length === 0) {
+                    tabla.style.display = 'none';
+                    noRegistrosDiv.style.display = 'block';
+                } else {
+                    tabla.style.display = 'table';
+                    noRegistrosDiv.style.display = 'none';
+
+                    pagos.forEach(pago => {
+                        const tr = document.createElement('tr');
+
+                        tr.innerHTML = `
+                            <td>${pago.nombre || ''}</td>
+                            <td>${pago.apellido || ''}</td>
+                            <td>${pago.turno || ''}</td>
+                            <td>${pago.fecha_pago || ''}</td>
+                            <td>${pago.tipo_membresia || 'Cobro Diario'}</td>
+                            <td>$${Number(pago.monto || 0).toFixed(2)}</td>
+                        `;
+
+                        tbody.appendChild(tr);
+
+                        total += Number(pago.monto || 0);
+                    });
+                }
+
+                totalDiv.textContent = `Total: $${total.toFixed(2)}`;
+                mensaje.textContent = '';
+
+            } catch (error) {
+                console.error(error);
+                mensaje.textContent = 'Error al cargar los registros. Revisa el servidor.';
+            }
+        }
+
+        function volverDashboard() {
+            window.location.href = 'dashboard.html';
+        }
+
+        // Cargar datos al abrir la página
+        window.addEventListener('DOMContentLoaded', cargarPagos);
+    </script>
+</body>
+</html>

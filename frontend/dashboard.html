@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GYM MUNICIPAL MARIO SANTANA</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+        }
+        header {
+            background-color: #007bff;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            padding: 20px;
+            max-width: 800px;
+            margin: auto;
+        }
+        .welcome {
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+        }
+        .card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 8px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: scale(1.03);
+        }
+        .card h3 {
+            margin: 0;
+            margin-bottom: 10px;
+            color: #007bff;
+        }
+        .card p {
+            margin: 0;
+            color: #555;
+        }
+        button.logout {
+            padding: 10px 20px;
+            border: none;
+            background-color: #dc3545;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button.logout:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>GYM MUNICIPAL MARIO SANTANA</h1>
+    </header>
+
+    <div class="container">
+        <div class="welcome" id="welcome">Bienvenido, Empleado</div>
+
+        <div class="card" onclick="window.location.href='registrar-membresia.html'">
+            <h3>Registrar Membresía</h3>
+            <p>Agregar un nuevo miembro al gimnasio con sus datos y tipo de membresía.</p>
+        </div>
+
+        <div class="card" onclick="window.location.href='registrar-cobro-diario.html'">
+            <h3>Registrar Cobro Diario</h3>
+            <p>Registrar pagos diarios de los miembros activos.</p>
+        </div>
+
+        <div class="card" onclick="window.location.href='registro-diario.html'">
+            <h3>Registro Diario</h3>
+            <p>Registro de entradas y salidas, con totales del día.</p>
+        </div>
+
+        <div class="card" onclick="window.location.href='reporte-mensual.html'">
+            <h3>Generar Reporte de Ventas Mensual</h3>
+            <p>Ver un resumen de ingresos y pagos del mes actual.</p>
+        </div>
+
+        <button class="logout" onclick="cerrarSesion()">Cerrar Sesión</button>
+    </div>
+
+    <script>
+        // Mostrar mensaje de bienvenida con el usuario que inició sesión
+        const usuario = localStorage.getItem('usuario') || 'Usuario';
+        document.getElementById('welcome').textContent = `Bienvenido, ${usuario}`;
+
+        // Función para cerrar sesión
+        function cerrarSesion() {
+            localStorage.removeItem('usuario');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>
+

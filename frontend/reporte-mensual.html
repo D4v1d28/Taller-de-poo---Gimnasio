@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte Mensual - GYM</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+        h2 {
+            text-align: center;
+            color: #007bff;
+        }
+        .totales {
+            margin: 20px auto;
+            max-width: 600px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 8px rgba(0,0,0,0.2);
+        }
+        .totales p {
+            font-size: 1.2rem;
+            margin: 10px 0;
+        }
+        .chart-container {
+            margin: 20px auto;
+            max-width: 700px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 8px rgba(0,0,0,0.2);
+        }
+        button.back {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 20px;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button.back:hover {
+            background-color: #0069d9;
+        }
+        .error {
+            color: red;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h2>Reporte Mensual</h2>
+
+    <div class="totales" id="totales">
+        <p>Cargando datos...</p>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="reporteChart"></canvas>
+    </div>
+
+    <button class="back" onclick="volverDashboard()">Volver a inicio </button>
+    <div class="error" id="error"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const totalesDiv = document.getElementById('totales');
+        const errorDiv = document.getElementById('error');
+        const ctx = document.getElementById('reporteChart').getContext('2d');
+
+        let reporteChart = null;
+
+        async function cargarReporteMensual() {
+            try {
+                const response = await fetch('http://localhost:3000/reporte-mensual');
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Error al cargar el reporte.');
+                }
+
+                // Valores originales del servidor
+                const totalMembresias = Number(data.total_membresias || 0);
+                const totalCobros = Number(data.total_cobros || 0);
+
+                // NUEVO TOTAL: membresías * 200
+                const totalMembresiasDinero = totalMembresias * 200;
+                const totalGeneral = totalCobros + totalMembresiasDinero;
+
+                // Mostrar texto
+                totalesDiv.innerHTML = `
+                    <p><strong>Mes:</strong> ${data.mes}</p>
+                    <p><strong>Total Membresías:</strong> ${totalMembresias} (=$${totalMembresiasDinero.toFixed(2)})</p>
+                    <p><strong>Total Cobros:</strong> $${totalCobros.toFixed(2)}</p>
+                    <p><strong>Total General:</strong> $${totalGeneral.toFixed(2)}</p>
+                `;
+
+                renderizarGrafica(totalMembresias, totalCobros, totalGeneral);
+
+            } catch (err) {
+                totalesDiv.innerHTML = '';
+                errorDiv.textContent = 'Error al cargar el reporte. Revisa el servidor.';
+                console.error(err);
+            }
+        }
+
+        function renderizarGrafica(membresias, cobros, totalGeneral) {
+            if (reporteChart) {
+                reporteChart.destroy();
+            }
+
+            reporteChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Membresías (cantidad)', 'Cobros $', 'Total General $'],
+                    datasets: [{
+                        label: 'Resumen mensual',
+                        data: [membresias, cobros, totalGeneral],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    if (ctx.dataIndex === 0) {
+                                        return `${ctx.parsed.y} membresías`;
+                                    } else {
+                                        return `$${ctx.parsed.y.toFixed(2)}`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function volverDashboard() {
+            window.location.href = 'dashboard.html';
+        }
+
+        cargarReporteMensual();
+    </script>
+</body>
+</html>
+
+
+

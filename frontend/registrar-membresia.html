@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registrar Membresía</title>
+<style>
+    body { font-family: Arial; background: #f8f9fa; display:flex; justify-content:center; align-items:center; min-height:100vh; }
+    .form-container { background:white; padding:30px; border-radius:10px; box-shadow:0 0 10px rgba(0,0,0,0.2); width:400px; }
+    h2 { text-align:center; color:#007bff; }
+    label { display:block; margin:10px 0 5px; }
+    input, select { width:100%; padding:10px; border-radius:5px; border:1px solid #ccc; }
+    button { margin-top:20px; width:100%; padding:10px; border:none; background:#28a745; color:white; font-size:16px; border-radius:5px; cursor:pointer; }
+    button:hover { background:#218838; }
+    .success { color:green; text-align:center; margin-top:15px; font-weight:bold; }
+    .error { color:red; text-align:center; margin-top:15px; font-weight:bold; }
+    button.back { background:#007bff; margin-top:10px; }
+    button.back:hover { background:#0069d9; }
+</style>
+</head>
+<body>
+<div class="form-container">
+    <h2>Registrar Membresía</h2>
+    <form id="membresiaForm">
+        <label for="nombre">Nombre</label>
+        <input type="text" id="nombre" required>
+
+        <label for="apellido">Apellido</label>
+        <input type="text" id="apellido" required>
+
+        <label for="fechaInicio">Fecha de Inicio</label>
+        <input type="date" id="fechaInicio" required>
+
+        <label for="fechaVencimiento">Fecha de Vencimiento</label>
+        <input type="date" id="fechaVencimiento" required>
+
+        <label for="turno">Turno</label>
+        <select id="turno" required>
+            <option value="">Selecciona turno</option>
+            <option value="1">Turno 1</option>
+            <option value="2">Turno 2</option>
+        </select>
+
+        <label for="telefono">Teléfono</label>
+        <input type="tel" id="telefono" pattern="[0-9]{10}" placeholder="10 dígitos" required>
+
+        <button type="submit">Registrar</button>
+        <button type="button" class="back" onclick="volverDashboard()">Volver a la página principal</button>
+
+        <div class="success" id="success"></div>
+        <div class="error" id="error"></div>
+    </form>
+</div>
+
+<script>
+const form = document.getElementById('membresiaForm');
+const successDiv = document.getElementById('success');
+const errorDiv = document.getElementById('error');
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    successDiv.textContent = '';
+    errorDiv.textContent = '';
+
+    const membresia = {
+        nombre: document.getElementById('nombre').value,
+        apellido: document.getElementById('apellido').value,
+        fecha_inicio: document.getElementById('fechaInicio').value,
+        fecha_vencimiento: document.getElementById('fechaVencimiento').value,
+        turno: document.getElementById('turno').value,
+        tipo_membresia: 'Mensual', // fijo por ahora
+        telefono: document.getElementById('telefono').value
+    };
+
+    try {
+        const response = await fetch('http://localhost:3000/registrar-membresia', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(membresia)
+        });
+
+        const data = await response.json();
+
+        if(data.success) {
+            successDiv.textContent = data.message;
+            form.reset();
+        } else {
+            errorDiv.textContent = data.message || 'Error al registrar membresía.';
+        }
+    } catch (err) {
+        errorDiv.textContent = 'Error al conectar con el servidor';
+    }
+});
+
+function volverDashboard() {
+    window.location.href = 'dashboard.html';
+}
+</script>
+</body>
+</html>
+
